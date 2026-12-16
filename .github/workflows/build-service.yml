@@ -9,7 +9,7 @@ on:
         description: Name of the calling service (used in artifact names and the summary)
         type: string
         required: true
-      node-versions:
+      node-matrix:
         description: JSON list of Node versions to test, e.g. '["22","24"]'
         type: string
         default: '["22","24"]'
@@ -43,7 +43,7 @@ jobs:
     strategy:                          # Step 4 · one definition, one job per Node version
       fail-fast: false
       matrix:
-        node: ${{ fromJSON(inputs.node-versions) }}
+        node: ${{ fromJSON(inputs.node-matrix) }}
     env: &build-env                    # Step 3 · YAML anchor: defined once ...
       CI: "true"
       SERVICE_NAME: ${{ inputs.service-name }}
@@ -95,7 +95,7 @@ jobs:
       - name: Job summary with the runner image   # Step 7 · clue one, printed for the next investigator
         shell: bash
         env:
-          NODE_VERSIONS: ${{ inputs.node-versions }}
+          NODE_VERSIONS: ${{ inputs.node-matrix }}
           RUNNER_LABEL: ${{ inputs.runner-label }}
           ARTIFACT: ${{ steps.name.outputs.artifact-name }}
         run: |
